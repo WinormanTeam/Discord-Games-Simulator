@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Чистые (тестируемые) функции ядра Discord Games Simulator.
 
@@ -202,11 +202,9 @@ function Get-SafeProperty {
     )
 
     if ($null -eq $Object) { return $Default }
-    $properties = $Object.PSObject.Properties
-    if ($null -eq $properties) { return $Default }
-    foreach ($property in $properties) {
-        if ($property.Name -eq $Name) { return $property.Value }
-    }
+    if ($null -eq $Object.PSObject.Properties) { return $Default }
+    $property = $Object.PSObject.Properties[$Name]
+    if ($null -ne $property) { return $property.Value }
     return $Default
 }
 
