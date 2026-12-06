@@ -21,7 +21,11 @@ rem -ExecutionPolicy Bypass действует ТОЛЬКО для этого п
 rem системные настройки. Это нужно, потому что файлы из ZIP помечаются
 rem «заблокированными из интернета» и не проходят политику RemoteSigned.
 rem Сам скрипт дополнительно снимает блокировку через Unblock-File.
-powershell.exe -NoProfile -NoLogo -ExecutionPolicy Bypass -File "%~dp0Run-Simulator.ps1" -Menu %*
+if "%~1"=="" (
+    powershell.exe -NoProfile -NoLogo -ExecutionPolicy Bypass -File "%~dp0Run-Simulator.ps1" -Menu
+) else (
+    powershell.exe -NoProfile -NoLogo -ExecutionPolicy Bypass -File "%~dp0Run-Simulator.ps1" %*
+)
 
 set "EXITCODE=%errorlevel%"
 echo.
