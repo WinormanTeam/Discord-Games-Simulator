@@ -1,4 +1,4 @@
-﻿#Requires -Version 5.1
+#Requires -Version 5.1
 <#
 .SYNOPSIS
     Discord Games Simulator — локальная имитация запуска игр для проверки
@@ -223,33 +223,31 @@ function Get-DiscordCatalog {
         'Accept'     = 'application/json'
     }
 
-    if (-not $IgnoreCache) {
-        for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
-            try {
-                Write-Log ('Catalog request attempt {0}' -f $attempt) -Level 'INFO'
-                $catalog = Invoke-RestMethod -Uri $script:CatalogApi -Headers $headers `
-                    -TimeoutSec 30 -MaximumRedirection 5
-                if ($null -ne $catalog -and @($catalog).Count -gt 0) {
-                    try {
-                        $json = ConvertTo-Json -InputObject @($catalog) -Depth 12 -Compress
-                        Set-Content -LiteralPath $cachePath -Value $json -Encoding UTF8
-                    } catch {
-                        Write-Log ('Cache write failed: ' + $_.Exception.Message) -Level 'WARN'
-                    }
-                    return @($catalog)
+    for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
+        try {
+            Write-Log ('Catalog request attempt {0}' -f $attempt) -Level 'INFO'
+            $catalog = Invoke-RestMethod -Uri $script:CatalogApi -Headers $headers `
+                -TimeoutSec 30 -MaximumRedirection 5
+            if ($null -ne $catalog -and @($catalog).Count -gt 0) {
+                try {
+                    $json = ConvertTo-Json -InputObject @($catalog) -Depth 12 -Compress
+                    Set-Content -LiteralPath $cachePath -Value $json -Encoding UTF8
+                } catch {
+                    Write-Log ('Cache write failed: ' + $_.Exception.Message) -Level 'WARN'
                 }
-                Write-Log 'Catalog response was empty' -Level 'WARN'
-            } catch {
-                Write-Log ('Catalog request failed: ' + $_.Exception.Message) -Level 'WARN'
+                return @($catalog)
             }
-            if ($attempt -lt $MaxAttempts) {
-                Start-Sleep -Seconds ([Math]::Min(8, [Math]::Pow(2, $attempt)))
-            }
+            Write-Log 'Catalog response was empty' -Level 'WARN'
+        } catch {
+            Write-Log ('Catalog request failed: ' + $_.Exception.Message) -Level 'WARN'
+        }
+        if ($attempt -lt $MaxAttempts) {
+            Start-Sleep -Seconds ([Math]::Min(8, [Math]::Pow(2, $attempt)))
         }
     }
 
     # Фолбэк 1: кэш предыдущего удачного запроса.
-    if (Test-Path -LiteralPath $cachePath) {
+    if (-not $IgnoreCache -and (Test-Path -LiteralPath $cachePath)) {
         try {
             $cached = Get-Content -LiteralPath $cachePath -Raw -Encoding UTF8 | ConvertFrom-Json
             if ($null -ne $cached -and @($cached).Count -gt 0) {
@@ -267,7 +265,7 @@ function Get-DiscordCatalog {
     }
 
     # Фолбэк 2: список, подготовленный в прошлый раз (-PrepareOnly).
-    if (Test-Path -LiteralPath $csvPath) {
+    if (-not $IgnoreCache -and (Test-Path -LiteralPath $csvPath)) {
         try {
             $rows = Import-Csv -LiteralPath $csvPath -Encoding UTF8
             if ($null -ne $rows -and @($rows).Count -gt 0) {
@@ -601,7 +599,7 @@ function Invoke-ParallelRun {
                 $failed = $Messages['StatusError'] -f $_.Exception.Message
                 Write-Host ('  ! ' + $failed) -ForegroundColor Red
                 Add-HistoryEntry -Messages $Messages -Time (Get-Date) -Game $game `
-                    -Status $failed
+                    -Status $failed -Mode 'parallel'
                 continue
             }
 
