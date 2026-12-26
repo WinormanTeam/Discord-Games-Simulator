@@ -6,6 +6,8 @@
 
 **Экспериментальная имитация запуска 100 игр для получения значка «Универсал».**  
 *Никакие игры скачивать и устанавливать не нужно!*
+![Status](https://img.shields.io/badge/Discord_не_блокирует_аккаунт_за_софт-Проверено:_26.12.26-2ea44f?style=for-the-badge&logo=checkmarx&logoColor=white)
+
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
 ![Discord](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)
